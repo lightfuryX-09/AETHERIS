@@ -999,19 +999,39 @@ export function handleCVGesture(direction) {
 
     switch (direction) {
 
-        case "UP":
-            window.scrollBy({
-                top: -350,
-                behavior: "smooth"
-            });
-            break;
+       case "UP": {
+    const climateWindow = document.getElementById("climateWindow");
 
-        case "DOWN":
-            window.scrollBy({
-                top: 350,
-                behavior: "smooth"
-            });
-            break;
+    if (climateWindow && !climateWindow.classList.contains("hidden")) {
+        climateWindow.scrollBy({
+            top: -350,
+            behavior: "smooth"
+        });
+    } else {
+        window.scrollBy({
+            top: -350,
+            behavior: "smooth"
+        });
+    }
+    break;
+}
+
+case "DOWN": {
+    const climateWindow = document.getElementById("climateWindow");
+
+    if (climateWindow && !climateWindow.classList.contains("hidden")) {
+        climateWindow.scrollBy({
+            top: 350,
+            behavior: "smooth"
+        });
+    } else {
+        window.scrollBy({
+            top: 350,
+            behavior: "smooth"
+        });
+    }
+    break;
+}
 
         case "LEFT":
             if (map) {
