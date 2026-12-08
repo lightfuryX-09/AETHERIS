@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetheris | Climate Intelligence</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+</head>
+
+<body>
+    <header class="dashboard-header">
+        
+<div class="brand">
+    <div class="logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="logoMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#8edfff"/>
+                <stop offset="100%" stop-color="#368bff"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Angular A -->
+        <path d="M50 9 L17 88 H29 L50 38 L71 88 H83 Z"
+              fill="url(#logoMetal)"/>
+
+        <!-- A crossbar -->
+        <path d="M34 65 H66"
+              stroke="#eafaff"
+              stroke-width="4"
+              stroke-linecap="square"/>
+
+        <!-- Orbital ring -->
+        <ellipse cx="50" cy="53" rx="47" ry="13"
+                 transform="rotate(-24 50 53)"
+                 fill="none"
+                 stroke="#35d9f2"
+                 stroke-width="2.2"/>
+    </svg>
+</div>
+    <div class="brand-text">
+        <h1>AETHERIS</h1>
+        <p class="brand-subtitle">PLANETARY INTELLIGENCE</p>
+        <span class="brand-descriptor">
+            ATMOSPHERIC • CLIMATE • ENVIRONMENTAL DATA
+        </span>
+    </div>
+</div>
+
+
+        <div class="header-status">
+            <span class="status-indicator"></span>
+            SYSTEM ONLINE
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">ATMOSPHERIC MONITORING NETWORK</p>
+                <h2>Weather & Climate Overview</h2>
+                <p class="section-description">
+                    Real-time atmospheric conditions and climate intelligence.
+                </p>
+            </div>
+        </section>
+
+        <section class="search-section">
+            <div class="city-search">
+                <input
+                   type="text"
+                   id="cityInput"
+                   placeholder="Search for a city..."
+                   value="Bengaluru"
+                >
+
+                <button id="searchButton">SEARCH</button>
+
+                <button id="openClimateButton" class="climate-open-button">
+                    CLIMATE ANALYSIS
+                </button>
+            </div>
+
+            <p id="dashboardStatus">Initialising dashboard...</p>
+        </section>
+
+        <section class="weather-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">LIVE CONDITIONS</p>
+                    <h2>Current Weather</h2>
+                </div>
+                <span class="section-tag" id="weatherCity">BENGALURU</span>
+            </div>
+
+            <div class="weather-grid">
+                <article class="weather-card main-weather-card">
+                    <p class="card-label">TEMPERATURE</p>
+                    <h3 id="currentTemperature">--°C</h3>
+                    <p id="weatherDescription">Awaiting weather data</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">HUMIDITY</p>
+                    <h3 id="currentHumidity">--%</h3>
+                    <p>Relative humidity</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">WIND SPEED</p>
+                    <h3 id="currentWind">-- km/h</h3>
+                    <p>Maximum wind speed</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">PRECIPITATION</p>
+                    <h3 id="currentRain">-- mm</h3>
+                    <p>Current precipitation</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="weather-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">ATMOSPHERIC COMPOSITION</p>
+                    <h2>Air Quality</h2>
+                </div>
+            </div>
+
+            <div class="weather-grid air-quality-grid">
+                <article class="weather-card">
+                    <p class="card-label">EUROPEAN AQI</p>
+                    <h3 id="currentAQI">--</h3>
+                    <p id="aqiDescription">Air quality index</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">PM2.5</p>
+                    <h3 id="currentPM25">--</h3>
+                    <p>Fine particulate matter</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">PM10</p>
+                    <h3 id="currentPM10">--</h3>
+                    <p>Particulate matter</p>
+                </article>
+
+                <article class="weather-card">
+                    <p class="card-label">NITROGEN DIOXIDE</p>
+                    <h3 id="currentNO2">--</h3>
+                    <p>NO₂ concentration</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="map-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">GEOGRAPHIC VISUALISATION</p>
+                    <h2>Atmospheric Map</h2>
+                </div>
+            </div>
+
+            <div id="weatherMap"></div>
+        </section>
+
+        
+<section class="visualisation-section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">AI WEATHER INTELLIGENCE</p>
+            <h2>Temperature Prediction</h2>
+        </div>
+        <span class="section-tag">7-DAY OUTLOOK</span>
+    </div>
+
+    <div class="prediction-chart-grid">
+        <article class="chart-card">
+            <h3>AI Temperature Prediction</h3>
+            <p>Observed and predicted temperature</p>
+            <div class="chart-container">
+                <canvas id="predictionChart"></canvas>
+            </div>
+        </article>
+    </div>
+</section>
+
+
+        <section class="forecast-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SHORT-TERM OUTLOOK</p>
+                    <h2>Weather Forecast</h2>
+                </div>
+            </div>
+
+            <div id="forecastContainer" class="forecast-grid">
+                <p class="empty-message">Forecast data will appear here.</p>
+            </div>
+        </section>
+
+
+<!-- ==========================================
+     AETHERIS — CLIMATE ANALYSIS WINDOW
+========================================== -->
+
+<section id="climateWindow" class="climate-window hidden">
+
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">LONG-TERM CLIMATE INTELLIGENCE</p>
+            <h2>Climate Analysis</h2>
+            <p class="section-description" id="climateCity">
+                Historical climate patterns and environmental trends
+            </p>
+        </div>
+
+        <button id="closeClimateButton" class="climate-close-button">
+            BACK TO DASHBOARD
+        </button>
+    </div>
+
+<!-- EXISTING HISTORICAL VISUALISATIONS -->
+
+<div class="climate-subsection">
+    <p class="eyebrow">HISTORICAL DATA VISUALISATION</p>
+    <h2>Historical Climate Records</h2>
+
+    <div class="chart-grid">
+
+        <article class="chart-card">
+            <h3>Historical Temperature</h3>
+            <p>Monthly average temperature</p>
+            <div class="chart-container">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+        </article>
+
+        <article class="chart-card">
+            <h3>Annual Rainfall</h3>
+            <p>Yearly precipitation patterns</p>
+            <div class="chart-container">
+                <canvas id="rainfallChart"></canvas>
+            </div>
+        </article>
+
+        <article class="chart-card">
+            <h3>Historical Humidity</h3>
+            <p>Monthly relative humidity</p>
+            <div class="chart-container">
+                <canvas id="humidityChart"></canvas>
+            </div>
+        </article>
+
+    </div>
+</div>
+
+
+    <!-- CLIMATE METRICS -->
+
+    <div class="weather-grid climate-metrics-grid">
+
+        <article class="weather-card">
+            <p class="card-label">TEMPERATURE CHANGE</p>
+            <h3 id="climateTemperatureChange">--°C</h3>
+            <p>First to last complete year</p>
+        </article>
+
+        <article class="weather-card">
+            <p class="card-label">DECADAL TREND</p>
+            <h3 id="climateDecadalTrend">--°C</h3>
+            <p>Temperature change per decade</p>
+        </article>
+
+        <article class="weather-card">
+            <p class="card-label">WETTEST MONTH</p>
+            <h3 id="climateWettestMonth">--</h3>
+            <p>Historical average rainfall</p>
+        </article>
+
+        <article class="weather-card">
+            <p class="card-label">DRIEST MONTH</p>
+            <h3 id="climateDriestMonth">--</h3>
+            <p>Historical average rainfall</p>
+        </article>
+
+    </div>
+
+    <!-- TEMPERATURE HISTORY -->
+
+    <div class="chart-grid climate-chart-grid">
+
+        <article class="chart-card">
+            <h3>Long-Term Temperature Trends</h3>
+            <p>Annual average temperature across complete years</p>
+            <div class="chart-container">
+                <canvas id="climateTemperatureChart"></canvas>
+            </div>
+        </article>
+
+        <article class="chart-card">
+            <h3>Monthly Rainfall Distribution</h3>
+            <p>Average precipitation by month</p>
+            <div class="chart-container">
+                <canvas id="climateMonthlyRainfallChart"></canvas>
+            </div>
+        </article>
+
+    </div>
+
+    <!-- SEASONAL ANALYSIS -->
+
+    <section class="climate-subsection">
+        <p class="eyebrow">SEASONAL INTELLIGENCE</p>
+        <h2>Seasonal Climate Patterns</h2>
+
+        <div id="seasonalAnalysisContainer" class="weather-grid">
+            <p class="empty-message">
+                Seasonal analysis will appear here.
+            </p>
+        </div>
+    </section>
+    
+    <!-- CLIMATE INTELLIGENCE SUMMARY -->
+
+    <section class="climate-subsection">
+        <p class="eyebrow">CLIMATE INTELLIGENCE REPORT</p>
+        <h2>Climate Summary</h2>
+
+        <article class="weather-card climate-summary-card">
+            <p id="climateSummaryText">
+                Generating historical climate insights...
+            </p>
+        </article>
+    </section>
+
+    <!-- TEMPERATURE ANOMALIES -->
+
+    <section class="climate-subsection">
+        <p class="eyebrow">TEMPERATURE ANOMALIES</p>
+        <h2>Historical Temperature Deviations</h2>
+
+        <div class="weather-grid">
+
+            <article class="weather-card">
+                <p class="card-label">WARM ANOMALY DAYS</p>
+                <h3 id="warmAnomalyDays">--</h3>
+                <p>Days above historical baseline</p>
+            </article>
+
+            <article class="weather-card">
+                <p class="card-label">COOL ANOMALY DAYS</p>
+                <h3 id="coolAnomalyDays">--</h3>
+                <p>Days below historical baseline</p>
+            </article>
+
+        </div>
+    </section>
+
+    <p id="climateStatus" class="section-description">
+        Awaiting climate analysis...
+    </p>
+
+</section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        <p>AETHERIS · PLANETARY INTELLIGENCE</p>
+        <p>Atmospheric data visualisation and prediction prototype</p>
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+    <script type="module" src="/cv.js"></script>
+</body>
+</html>

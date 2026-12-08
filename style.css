@@ -1,0 +1,803 @@
+/* =========================================
+   AETHERIS — CLIMATE INTELLIGENCE DASHBOARD
+   ========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --background: #080f1c;
+    --surface: #101c2d;
+    --surface-light: #17263a;
+    --cyan: #35d9f2;
+    --blue: #368bff;
+    --emerald: #19c78b;
+    --amber: #f0a64b;
+    --text-primary: #e8f1fa;
+    --text-secondary: #91a4ba;
+    --border: rgba(90, 160, 200, 0.16);
+}
+
+body {
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.dashboard-header {
+    min-height: 85px;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 15, 28, 0.95);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+
+.logo {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    position: relative;
+
+    background: linear-gradient(
+        145deg,
+        rgba(18, 43, 68, 0.95),
+        rgba(5, 15, 30, 0.98)
+    );
+
+    border: 1px solid rgba(53, 217, 242, 0.55);
+    border-radius: 14px;
+
+    box-shadow:
+        0 0 12px rgba(53, 217, 242, 0.18),
+        0 0 28px rgba(53, 217, 242, 0.10),
+        inset 0 0 14px rgba(53, 217, 242, 0.08);
+}
+
+.logo svg {
+    width: 43px;
+    height: 43px;
+    overflow: visible;
+
+    filter: drop-shadow(0 0 5px rgba(53, 217, 242, 0.45));
+}
+
+
+.brand h1 {
+    font-size: 20px;
+    letter-spacing: 4px;
+    font-weight: 700;
+}
+
+.brand p {
+    color: var(--text-secondary);
+    font-size: 9px;
+    letter-spacing: 2px;
+    margin-top: 2px;
+}
+
+.header-status {
+    color: var(--emerald);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.status-indicator {
+    height: 8px;
+    width: 8px;
+    background: var(--emerald);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--emerald);
+}
+
+/* =========================================
+   MAIN LAYOUT
+   ========================================= */
+
+.dashboard-container {
+    width: 90%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 42px 0 70px;
+}
+
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.welcome-section h2,
+.section-heading h2 {
+    font-size: 25px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.section-description {
+    color: var(--text-secondary);
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+/* =========================================
+   SEARCH
+   ========================================= */
+
+.search-section {
+    margin-bottom: 42px;
+}
+
+.city-search {
+    display: flex;
+    max-width: 650px;
+    gap: 10px;
+}
+
+.city-search input {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 17px;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.city-search input:focus {
+    border-color: var(--cyan);
+}
+
+.city-search button {
+    padding: 0 25px;
+    border: none;
+    border-radius: 8px;
+    background: var(--cyan);
+    color: #06121d;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.city-search button:hover {
+    background: #8ceafa;
+    transform: translateY(-1px);
+}
+
+#dashboardStatus {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+/* =========================================
+   SECTION HEADINGS
+   ========================================= */
+
+.weather-section,
+.map-section,
+.visualisation-section,
+.forecast-section {
+    margin-top: 42px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+}
+
+.section-tag {
+    color: var(--cyan);
+    background: rgba(53, 217, 242, 0.08);
+    border: 1px solid rgba(53, 217, 242, 0.2);
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   WEATHER CARDS
+   ========================================= */
+
+.weather-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+}
+
+.weather-card {
+    min-height: 145px;
+    padding: 23px;
+    background: linear-gradient(
+        145deg,
+        var(--surface),
+        #0d1929
+    );
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: 0.25s;
+}
+
+.weather-card:hover {
+    border-color: rgba(53, 217, 242, 0.4);
+    transform: translateY(-3px);
+}
+
+.card-label {
+    color: var(--text-secondary);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+}
+
+.weather-card h3 {
+    color: var(--text-primary);
+    font-size: 29px;
+    font-weight: 600;
+    margin: 13px 0 5px;
+}
+
+.weather-card p:last-child {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.main-weather-card {
+    border-top: 2px solid var(--cyan);
+}
+
+.air-quality-grid .weather-card:first-child {
+    border-top: 2px solid var(--emerald);
+}
+
+/* =========================================
+   MAP
+   ========================================= */
+
+#weatherMap {
+    width: 100%;
+    height: 390px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+/* =========================================
+   CHARTS
+   ========================================= */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.chart-card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border 0.2s;
+}
+
+.chart-card:hover {
+    border-color: rgba(53, 217, 242, 0.35);
+}
+
+.chart-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.chart-card p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.chart-container {
+    height: 260px;
+    width: 100%;
+    position: relative;
+    margin-top: 20px;
+}
+
+/* =========================================
+   FORECAST
+   ========================================= */
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.forecast-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 12px;
+    text-align: center;
+}
+
+.forecast-date {
+    color: var(--text-secondary);
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.forecast-card h3 {
+    font-size: 21px;
+    margin: 13px 0;
+    color: var(--cyan);
+}
+
+.forecast-card p:last-child {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.empty-message {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.dashboard-footer {
+    border-top: 1px solid var(--border);
+    padding: 27px 5%;
+    text-align: center;
+}
+
+.dashboard-footer p:first-child {
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.dashboard-footer p:last-child {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 1000px) {
+    .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .dashboard-container {
+        width: 92%;
+        padding-top: 28px;
+    }
+
+    .dashboard-header {
+        padding: 15px 4%;
+    }
+
+    .brand h1 {
+        font-size: 17px;
+    }
+
+    .header-status {
+        font-size: 9px;
+    }
+
+    .welcome-section h2 {
+        font-size: 21px;
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+        padding: 18px;
+    }
+
+    .forecast-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #weatherMap {
+        height: 300px;
+    }
+}
+
+@media (max-width: 450px) {
+    .weather-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .city-search {
+        flex-direction: column;
+    }
+
+    .city-search button {
+        min-height: 43px;
+    }
+
+    .header-status {
+        display: none;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+    }
+}
+
+
+/* =========================================
+   AETHERIS — CLIMATE ANALYSIS OVERLAY
+   ========================================= */
+
+.hidden {
+    display: none !important;
+}
+
+.climate-window {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 40px 5%;
+    background:
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(30, 110, 170, 0.13),
+            transparent 35%
+        ),
+        rgba(8, 15, 28, 0.82);
+}
+
+.climate-window > * {
+    width: 100%;
+    max-width: 1500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.climate-window .section-heading {
+    margin-bottom: 30px;
+}
+
+.climate-close-button,
+.climate-open-button {
+    padding: 13px 20px;
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    background: rgba(53, 217, 242, 0.08);
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.climate-close-button:hover,
+.climate-open-button:hover {
+    background: var(--cyan);
+    color: #06121d;
+    box-shadow: 0 0 18px rgba(53, 217, 242, 0.2);
+}
+
+.climate-metrics-grid {
+    margin-bottom: 35px;
+}
+
+.climate-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.climate-subsection {
+    margin-top: 42px;
+}
+
+.climate-subsection h2 {
+    font-size: 21px;
+    margin: 7px 0 20px;
+}
+
+#climateStatus {
+    margin-top: 30px;
+    padding-bottom: 25px;
+}
+
+@media (max-width: 700px) {
+    .climate-window {
+        padding: 25px 4%;
+    }
+
+    .climate-window .section-heading {
+        align-items: flex-start;
+        gap: 15px;
+        flex-direction: column;
+    }
+
+    .climate-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .climate-close-button {
+        min-height: 42px;
+    }
+}
+.prediction-chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 850px);
+    width: 100%;
+}
+
+/* =========================================
+   CLIMATE WINDOW — VISUAL POLISH
+   ========================================= */
+
+.climate-window {
+    scroll-behavior: smooth;
+}
+
+.climate-window .chart-card {
+    background: linear-gradient(
+        145deg,
+        #101c2d,
+        #0b1726
+    );
+}
+
+.climate-window .weather-card {
+    background: linear-gradient(
+        145deg,
+        #14243a,
+        #0b1726
+    );
+}
+
+.climate-window .chart-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(53, 217, 242, 0.06);
+}
+
+/* ==========================================
+   AETHERIS — CLIMATE INTELLIGENCE SUMMARY
+========================================== */
+
+.climate-summary-card {
+    position: relative;
+    overflow: hidden;
+
+    padding: 30px 34px;
+
+    background:
+        linear-gradient(
+            125deg,
+            rgba(15, 35, 62, 0.96),
+            rgba(8, 20, 40, 0.94)
+        );
+
+    border: 1px solid rgba(53, 217, 242, 0.28);
+    border-radius: 16px;
+
+    box-shadow:
+        0 0 25px rgba(35, 180, 230, 0.08),
+        inset 0 0 25px rgba(53, 217, 242, 0.025);
+
+    transition: border-color 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.climate-summary-card:hover {
+    border-color: rgba(53, 217, 242, 0.55);
+
+    box-shadow:
+        0 0 30px rgba(35, 180, 230, 0.13),
+        inset 0 0 25px rgba(53, 217, 242, 0.04);
+}
+
+.climate-summary-card::before {
+    content: "";
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 4px;
+    height: 100%;
+
+    background: linear-gradient(
+        to bottom,
+        #35d9f2,
+        #2875d0,
+        transparent
+    );
+
+    box-shadow: 0 0 15px rgba(53, 217, 242, 0.5);
+}
+
+.climate-summary-card p {
+    color: #c5d5e5;
+    font-size: 15px;
+    line-height: 1.9;
+    letter-spacing: 0.25px;
+
+    margin: 0;
+}
+
+
+/* ==========================================
+   AETHERIS — CSS PLANETARY BACKGROUND
+========================================== */
+
+body {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+}
+
+/* Deep space and distant stars */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,0.8) 1px, transparent 2px),
+        radial-gradient(circle at 78% 12%, rgba(110,190,255,0.8) 1px, transparent 2px),
+        radial-gradient(circle at 88% 42%, rgba(255,255,255,0.65) 1px, transparent 2px),
+        radial-gradient(circle at 32% 36%, rgba(100,180,255,0.6) 1px, transparent 2px),
+        radial-gradient(circle at 65% 29%, rgba(255,255,255,0.7) 1px, transparent 2px),
+        radial-gradient(ellipse at 50% 100%, rgba(15,65,125,0.22), transparent 65%),
+        #050b17;
+
+    background-size:
+        240px 220px,
+        310px 280px,
+        270px 240px,
+        350px 300px,
+        290px 260px,
+        auto,
+        auto;
+}
+
+/* ==========================================
+   AETHERIS — REALISTIC EARTH HORIZON
+========================================== */
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            to bottom,
+            rgba(3, 9, 20, 0.05),
+            rgba(3, 9, 20, 0.18) 55%,
+            rgba(3, 9, 20, 0.55) 100%
+        ),
+        url("https://www.discovery.org/m/2022/05/view-from-space-on-the-blue-planet-earth-nasa-images-not-used-stockpack-adobe-stock-1600x711.jpg");
+
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+
+    opacity: 0.85;
+}
+
+/* AETHERIS — LOGO STAR DETAILS */
+
+.logo::before,
+.logo::after {
+    content: "";
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #dffaff;
+    box-shadow: 0 0 6px #35d9f2, 0 0 10px #35d9f2;
+    pointer-events: none;
+}
+
+.logo::before {
+    top: -5px;
+    left: 13px;
+    box-shadow:
+        0 0 6px #35d9f2,
+        0 0 10px #35d9f2,
+        35px 8px 0 #dffaff,
+        35px 8px 6px #35d9f2,
+        -7px 34px 0 #dffaff,
+        50px 48px 0 #dffaff;
+}
+
+.logo::after {
+    top: 20px;
+    left: -6px;
+    width: 3px;
+    height: 3px;
+    box-shadow:
+        0 0 7px #35d9f2,
+        0 0 12px #35d9f2,
+        64px -14px 0 #dffaff,
+        64px -14px 7px #35d9f2;
+}
+
+/* Planetary Intelligence subtitle */
+
+.brand .brand-subtitle {
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(53, 217, 242, 0.35);
+}
