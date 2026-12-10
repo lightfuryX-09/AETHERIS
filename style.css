@@ -730,31 +730,39 @@ body::before {
 }
 
 /* ==========================================
-   AETHERIS — REALISTIC EARTH HORIZON
+   AETHERIS — LIVE PLANETARY VIDEO BACKGROUND
 ========================================== */
 
-body::after {
-    content: "";
+.planetary-video-layer {
     position: fixed;
     inset: 0;
-
     z-index: -1;
+    overflow: hidden;
     pointer-events: none;
+}
 
-    background-image:
-        linear-gradient(
-            to bottom,
-            rgba(3, 9, 20, 0.05),
-            rgba(3, 9, 20, 0.18) 55%,
-            rgba(3, 9, 20, 0.55) 100%
-        ),
-        url("https://www.discovery.org/m/2022/05/view-from-space-on-the-blue-planet-earth-nasa-images-not-used-stockpack-adobe-stock-1600x711.jpg");
+.planetary-video-layer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    opacity: 0.75;
+}
 
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
+/* Deep navy atmospheric blending */
 
-    opacity: 0.85;
+.planetary-video-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(3, 9, 20, 0.12),
+        rgba(3, 9, 20, 0.20) 55%,
+        rgba(3, 9, 20, 0.55) 100%
+    );
 }
 
 /* AETHERIS — LOGO STAR DETAILS */

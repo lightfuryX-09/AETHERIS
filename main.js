@@ -583,7 +583,7 @@ function initialiseMap() {
         return;
     }
 
-    map = L.map("weatherMap").setView([12.9716, 77.5946], 5);
+   map = L.map("weatherMap").setView([12.9716, 77.5946], 5);
 
     L.tileLayer(
     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -970,27 +970,27 @@ function initialiseClimateNavigation() {
 // ==========================================
 // AETHERIS — TWO-HAND MAP ZOOM
 // ==========================================
-
 export function handleCVZoom(direction) {
 
     if (!map) return;
 
     if (direction === "IN") {
         map.setZoom(map.getZoom() + 1, {
-    animate: true,
-    duration: 0.6
-});
+            animate: true,
+            duration: 0.6
+        });
     }
 
     if (direction === "OUT") {
         map.setZoom(map.getZoom() - 1, {
-    animate: true,
-    duration: 0.6
-});
+            animate: true,
+            duration: 0.6
+        });
     }
 
     console.log(`[Aetheris] CV ZOOM: ${direction}`);
 }
+
 // ==========================================
 // AETHERIS — CV GESTURE CONTROLS
 // ==========================================
@@ -999,39 +999,39 @@ export function handleCVGesture(direction) {
 
     switch (direction) {
 
-       case "UP": {
-    const climateWindow = document.getElementById("climateWindow");
+        case "UP": {
+            const climateWindow = document.getElementById("climateWindow");
 
-    if (climateWindow && !climateWindow.classList.contains("hidden")) {
-        climateWindow.scrollBy({
-            top: -350,
-            behavior: "smooth"
-        });
-    } else {
-        window.scrollBy({
-            top: -350,
-            behavior: "smooth"
-        });
-    }
-    break;
-}
+            if (climateWindow && !climateWindow.classList.contains("hidden")) {
+                climateWindow.scrollBy({
+                    top: -350,
+                    behavior: "smooth"
+                });
+            } else {
+                window.scrollBy({
+                    top: -350,
+                    behavior: "smooth"
+                });
+            }
+            break;
+        }
 
-case "DOWN": {
-    const climateWindow = document.getElementById("climateWindow");
+        case "DOWN": {
+            const climateWindow = document.getElementById("climateWindow");
 
-    if (climateWindow && !climateWindow.classList.contains("hidden")) {
-        climateWindow.scrollBy({
-            top: 350,
-            behavior: "smooth"
-        });
-    } else {
-        window.scrollBy({
-            top: 350,
-            behavior: "smooth"
-        });
-    }
-    break;
-}
+            if (climateWindow && !climateWindow.classList.contains("hidden")) {
+                climateWindow.scrollBy({
+                    top: 350,
+                    behavior: "smooth"
+                });
+            } else {
+                window.scrollBy({
+                    top: 350,
+                    behavior: "smooth"
+                });
+            }
+            break;
+        }
 
         case "LEFT":
             if (map) {
@@ -1055,6 +1055,19 @@ case "DOWN": {
     console.log(`[Aetheris] CV command executed: ${direction}`);
 }
 
+// ==========================================
+// AETHERIS — CONTINUOUS CV MAP PANNING
+// ==========================================
+
+export function handleCVPan(deltaX, deltaY) {
+
+    if (!map) return;
+
+    map.panBy(
+        [deltaX, deltaY],
+        { animate: false }
+    );
+}
 // ==========================================
 // INITIALISE DASHBOARD
 // ==========================================

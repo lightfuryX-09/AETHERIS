@@ -2,7 +2,11 @@ import {
     FilesetResolver,
     HandLandmarker
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
-import { handleCVGesture, handleCVZoom } from "./main.js";
+import {
+    handleCVGesture,
+    handleCVZoom,
+    handleCVPan
+} from "./main.js";
 // ========================================
 // AETHERIS — COMPUTER VISION ENGINE
 // ========================================
@@ -274,30 +278,43 @@ let lastPinchTime = 0;
 const PINCH_COOLDOWN = 1200;
 let pinchTriggered = false;
 const SMOOTHING_FACTOR = 0.35;
+// ==========================================
+// AETHERIS — POINTING HAND MAP TRACKING
+// ==========================================
+let previousPointPosition = null;
+
+let smoothedPanX = 0;
+let smoothedPanY = 0;
+
+const MAP_PAN_SENSITIVITY = 650;
+const MAP_PAN_SMOOTHING = 0.12;
+const MAP_PAN_DEADZONE = 0.8;
 // ========================================
 // TWO-HAND RECOGNITION STATES
 // ========================================
-
 const handGestureStates = [
     {
         candidate: "NONE",
         frameCount: 0,
-        stable: "NONE"
+        stable: "NONE",
+        transitionFrames: 0
     },
     {
         candidate: "NONE",
         frameCount: 0,
-        stable: "NONE"
+        stable: "NONE",
+        transitionFrames: 0
     }
 ];
 // ========================================
 // TWO-HAND ZOOM CONFIGURATION
 // ========================================
 
+let smoothedZoomDistance = null;
+
 const TWO_HAND_ZOOM_THRESHOLD = 0.035;
 const TWO_HAND_ZOOM_COOLDOWN = 700;
 let twoHandZoomBaseline = null;
-let smoothedZoomDistance = null;
 const ZOOM_SMOOTHING_FACTOR = 0.2;
 let lastTwoHandZoomTime = 0;
 const ACTIVATION_HOLD_MS = 1000;
@@ -314,45 +331,63 @@ function distance(pointA, pointB) {
         pointA.y - pointB.y
     );
 }
-
 function classifyGesture(landmarks) {
 
-    const thumbTip = landmarks[4];
-    const indexTip = landmarks[8];
+    const wrist = landmarks[0];
 
-    // Pinch detection
-    const pinchDistance = distance(thumbTip, indexTip);
+    const indexExtended =
+        distance(landmarks[8], wrist) >
+        distance(landmarks[6], wrist) * 1.2;
+
+    const middleExtended =
+        distance(landmarks[12], wrist) >
+        distance(landmarks[10], wrist) * 1.2;
+
+    const ringExtended =
+        distance(landmarks[16], wrist) >
+        distance(landmarks[14], wrist) * 1.2;
+
+    const pinkyExtended =
+        distance(landmarks[20], wrist) >
+        distance(landmarks[18], wrist) * 1.2;
+
+    // Index finger pointing
+    if (
+        indexExtended &&
+        !middleExtended &&
+        !ringExtended &&
+        !pinkyExtended
+    ) {
+        return "POINT";
+    }
+
+    // Existing pinch
+    const pinchDistance = distance(
+        landmarks[4],
+        landmarks[8]
+    );
 
     if (pinchDistance < 0.055) {
         return "PINCH";
     }
 
-    // Compare each fingertip's distance from the wrist
-    // with the distance of its middle joint from the wrist.
-
-    const wrist = landmarks[0];
-
-    const fingers = [
-        [8, 6],    // Index
-        [12, 10],  // Middle
-        [16, 14],  // Ring
-        [20, 18]   // Little
-    ];
-
-    const extendedCount = fingers.filter(([tip, joint]) => {
-
-        const tipDistance = distance(landmarks[tip], wrist);
-        const jointDistance = distance(landmarks[joint], wrist);
-
-        return tipDistance > jointDistance * 1.15;
-
-    }).length;
-
-    if (extendedCount === 4) {
+    // Existing open palm
+    if (
+        indexExtended &&
+        middleExtended &&
+        ringExtended &&
+        pinkyExtended
+    ) {
         return "OPEN PALM";
     }
 
-    if (extendedCount === 0) {
+    // Existing fist
+    if (
+        !indexExtended &&
+        !middleExtended &&
+        !ringExtended &&
+        !pinkyExtended
+    ) {
         return "FIST";
     }
 
@@ -361,11 +396,24 @@ function classifyGesture(landmarks) {
 function updateGestureRecognition(landmarks, handIndex) {
 
     const state = handGestureStates[handIndex];
-
     const detectedGesture = classifyGesture(landmarks);
+
+    // Allow brief transitions without losing the current gesture
     if (detectedGesture === "TRANSITION") {
-    return;
-}
+
+        state.transitionFrames++;
+
+        if (state.transitionFrames >= 5) {
+            state.stable = "NONE";
+            state.candidate = "NONE";
+            state.frameCount = 0;
+        }
+
+        return;
+    }
+
+    // A valid gesture has returned
+    state.transitionFrames = 0;
 
     if (detectedGesture === state.candidate) {
         state.frameCount++;
@@ -386,6 +434,7 @@ function updateGestureRecognition(landmarks, handIndex) {
         );
     }
 }
+
 function updateNavigationActivation() {
     if (stableGesture === "FIST") {
 
@@ -564,6 +613,60 @@ const palm = { ...smoothedPalm };
     handleCVGesture(direction);
     swipeHistory = [];
 }
+
+
+// ==========================================
+// AETHERIS — SMOOTH POINTING MAP MOVEMENT
+// ==========================================
+
+function updatePointingMap(landmarks) {
+
+    const indexTip = landmarks[8];
+
+    const currentPosition = {
+        x: indexTip.x,
+        y: indexTip.y
+    };
+
+    if (!previousPointPosition) {
+        previousPointPosition = currentPosition;
+        smoothedPanX = 0;
+        smoothedPanY = 0;
+        return;
+    }
+
+    const deltaX =
+        (previousPointPosition.x - currentPosition.x) *
+        MAP_PAN_SENSITIVITY;
+
+    const deltaY =
+        (previousPointPosition.y - currentPosition.y) *
+        MAP_PAN_SENSITIVITY;
+
+    // Exponential smoothing
+    smoothedPanX +=
+        (deltaX - smoothedPanX) * MAP_PAN_SMOOTHING;
+
+    smoothedPanY +=
+        (deltaY - smoothedPanY) * MAP_PAN_SMOOTHING;
+
+    // Ignore tiny movements
+    const movementX =
+        Math.abs(smoothedPanX) > MAP_PAN_DEADZONE
+            ? smoothedPanX
+            : 0;
+
+    const movementY =
+        Math.abs(smoothedPanY) > MAP_PAN_DEADZONE
+            ? smoothedPanY
+            : 0;
+
+    if (movementX !== 0 || movementY !== 0) {
+        handleCVPan(movementX, movementY);
+    }
+
+    previousPointPosition = currentPosition;
+}
 function resetGestureRecognition() {
 
     candidateGesture = "NONE";
@@ -606,7 +709,6 @@ function getPalmCenter(landmarks) {
 // ========================================
 // TWO-HAND ZOOM DETECTION
 // ========================================
-
 function updateTwoHandZoom(detectedHands) {
 
     if (
@@ -622,20 +724,19 @@ function updateTwoHandZoom(detectedHands) {
     const palm1 = getPalmCenter(detectedHands[0]);
     const palm2 = getPalmCenter(detectedHands[1]);
 
-   const rawDistance = Math.hypot(
-    palm2.x - palm1.x,
-    palm2.y - palm1.y
-);
+    const rawDistance = Math.hypot(
+        palm2.x - palm1.x,
+        palm2.y - palm1.y
+    );
 
-if (smoothedZoomDistance === null) {
-    smoothedZoomDistance = rawDistance;
-} else {
-    smoothedZoomDistance +=
-        ZOOM_SMOOTHING_FACTOR *
-        (rawDistance - smoothedZoomDistance);
-}
+    if (smoothedZoomDistance === null) {
+        smoothedZoomDistance = rawDistance;
+    } else {
+        smoothedZoomDistance +=
+            ZOOM_SMOOTHING_FACTOR * (rawDistance - smoothedZoomDistance);
+    }
 
-const distance = smoothedZoomDistance;
+    const distance = smoothedZoomDistance;
 
     if (twoHandZoomBaseline === null) {
         twoHandZoomBaseline = distance;
@@ -649,7 +750,6 @@ const distance = smoothedZoomDistance;
         Math.abs(difference) >= TWO_HAND_ZOOM_THRESHOLD &&
         currentTime - lastTwoHandZoomTime >= TWO_HAND_ZOOM_COOLDOWN
     ) {
-
         if (difference > 0) {
             handleCVZoom("IN");
         } else {
@@ -725,16 +825,33 @@ if (detectedHands.length > 0) {
     pinchTriggered = false;
 }
 
-    if (
+   // OPEN PALM — EXISTING CLIMATE NAVIGATION
+if (
     navigationModeActive &&
     stableGesture === "OPEN PALM" &&
     detectedHands.length === 1
 ) {
     updateSwipeRecognition(detectedHands[0]);
     console.log("NAVIGATION ACTIVE — TRACKING SWIPE");
+
 } else {
     swipeHistory = [];
     smoothedPalm = null;
+}
+
+// POINT — CONTINUOUS MAP NAVIGATION
+if (
+    navigationModeActive &&
+    stableGesture === "POINT" &&
+    detectedHands.length === 1
+) {
+    updatePointingMap(detectedHands[0]);
+    console.log("POINTING — MAP TRACKING ACTIVE");
+
+} else {
+    previousPointPosition = null;
+smoothedPanX = 0;
+smoothedPanY = 0;
 }
 
 } else {
