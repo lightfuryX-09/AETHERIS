@@ -11,7 +11,7 @@ import { createPredictionChart } from "./predictions.js";
 // CONFIGURATION
 // ==========================================
 
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL = "https://aetheris-backend-gd2a.onrender.com";
 
 let selectedCity = "Bengaluru";
 let dashboardRequestId = 0;
